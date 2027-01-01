@@ -21,3 +21,14 @@ it('shows the appointments, the earliest first', () => {
   const shown = screen.getAllByRole('listitem').map((item) => item.textContent);
   expect(shown).toEqual(['Dentist2027-02-01, 09:30', 'Lunch2027-02-01, 13:00']);
 });
+
+it.each([
+  [1, '1 appuntamento'],
+  [2, '2 appuntamenti'],
+])('says how many there are: %i', (many, said) => {
+  const appointments = ['09:30', '13:00']
+    .slice(0, many)
+    .map((time) => ({ title: 'Dentist', day: '2027-02-01', time }));
+  render(<App appointments={appointments} />);
+  expect(screen.getByText(said)).toBeTruthy();
+});
