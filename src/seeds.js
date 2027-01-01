@@ -7,7 +7,7 @@ export function free(seeds) {
 
 /** "3 bags of basil", "1 bag of basil". */
 export function describe(seed) {
-  return `${seed.bags} bags of ${seed.name}`;
+  return `${seed.bags} ${seed.bags === 1 ? 'bag' : 'bags'} of ${seed.name}`;
 }
 
 /** Another list, in which the seed with that name is asked for by that person. */
