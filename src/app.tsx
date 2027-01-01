@@ -13,16 +13,21 @@ export function App({ appointments }: { readonly appointments: readonly Appointm
           {words.none}
         </Text>
       ) : (
-        <Stack rowGap="m" render={<ul />}>
-          {inOrder(appointments).map(({ title, day, time }) => (
-            <Stack key={`${day} ${time} ${title}`} rowGap="xs" render={<li />}>
-              <Text weight="bold">{title}</Text>
-              <Text size="s" tone="muted">
-                {day}, {time}
-              </Text>
-            </Stack>
-          ))}
-        </Stack>
+        <>
+          <Text tone="muted" render={<p />}>
+            {words.many(appointments.length)}
+          </Text>
+          <Stack rowGap="m" render={<ul />}>
+            {inOrder(appointments).map(({ title, day, time }) => (
+              <Stack key={`${day} ${time} ${title}`} rowGap="xs" render={<li />}>
+                <Text weight="bold">{title}</Text>
+                <Text size="s" tone="muted">
+                  {day}, {time}
+                </Text>
+              </Stack>
+            ))}
+          </Stack>
+        </>
       )}
     </Stack>
   );
