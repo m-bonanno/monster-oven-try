@@ -19,7 +19,10 @@ it('shows the appointments, the earliest first', () => {
     />,
   );
   const shown = screen.getAllByRole('listitem').map((item) => item.textContent);
-  expect(shown).toEqual(['Dentist2027-02-01, 09:30', 'Lunch2027-02-01, 13:00']);
+  expect(shown).toEqual([
+    'Dentistlunedì 1 febbraio 2027, 09:30',
+    'Lunchlunedì 1 febbraio 2027, 13:00',
+  ]);
 });
 
 it.each([
