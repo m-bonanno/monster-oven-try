@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: '^26.13'
       - run: npm ci --ignore-scripts
-      - run: npm run lint && npm test
+      - run: npm run lint && npm run typecheck && npm test && npm run build
       - run: npx --yes -p semantic-release@26.0.3 -p conventional-changelog-conventionalcommits@10.4.3 semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
