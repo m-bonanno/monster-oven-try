@@ -1,5 +1,7 @@
 name: Release
+
 # develop → vX.Y.Z-beta.N, main → vX.Y.Z, once the checks are green on the merged commit.
+
 on:
   push:
     branches: [main, develop]
