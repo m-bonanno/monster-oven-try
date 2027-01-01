@@ -1,5 +1,17 @@
-# monster-oven-try
+# Agenda
 
-A made-up project on which [Monster Oven](https://github.com/m-bonanno/monster-oven) is tried for real: its issues, branches, pull requests and releases are all tries. Nothing here is used by anybody.
+A personal diary for appointments, in the browser. It is developed with [Monster Oven](https://github.com/m-bonanno/monster-oven), which is tried for real here: its issues, branches, pull requests and releases are all part of the trial.
 
-`develop` makes a beta at each merge, `main` a version.
+The appointments stay in the browser of whoever writes them. Nothing of them is in this repository or on a server.
+
+## Run it
+
+`npm ci`, then `npm start`.
+
+## How it is made
+
+- `src/appointments.ts`: what an appointment is, and the rules. Without React.
+- `src/app.tsx`: the page, made with [ViraUI](https://viraui.dev) as it proposes.
+- `src/words.ts`: the page's own words, in Italian. Everything else is in English.
+
+The checks are `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. A merge in `develop` makes a beta, one in `main` a version.

@@ -1,0 +1,23 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, expect, it } from 'vitest';
+import { App } from './app.tsx';
+
+afterEach(cleanup);
+
+it('says that there are no appointments yet', () => {
+  render(<App appointments={[]} />);
+  expect(screen.getByText('Non hai ancora appuntamenti.')).toBeTruthy();
+});
+
+it('shows the appointments, the earliest first', () => {
+  render(
+    <App
+      appointments={[
+        { title: 'Lunch', day: '2027-02-01', time: '13:00' },
+        { title: 'Dentist', day: '2027-02-01', time: '09:30' },
+      ]}
+    />,
+  );
+  const shown = screen.getAllByRole('listitem').map((item) => item.textContent);
+  expect(shown).toEqual(['Dentist2027-02-01, 09:30', 'Lunch2027-02-01, 13:00']);
+});
