@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "@fontsource-variable/geist": "^5.3.1",
     "@viraui/foundation": "^2026.21.2",
     "@viraui/react": "^2026.21.2",
     "react": "^19.3.1",

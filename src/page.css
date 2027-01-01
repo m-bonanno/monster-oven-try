@@ -1,0 +1,5 @@
+/* The font of the titles, which ViraUI leaves to the app. */
+:root {
+  --font-family-heading: 'Bricolage Grotesque Variable';
+  --font-heading-weight: 700;
+}
