@@ -14,11 +14,11 @@ function isAppointment(value: unknown): value is Appointment {
   );
 }
 
-/** Those kept in this browser, none if nothing is kept; undefined if it cannot be read. */
-export function keptAppointments(): readonly Appointment[] | undefined {
+/** Those kept in this browser, null if nothing was ever kept; undefined if it cannot be read. */
+export function keptAppointments(): readonly Appointment[] | null | undefined {
   try {
     const kept = localStorage.getItem(key);
-    if (kept === null) return [];
+    if (kept === null) return null;
     const read: unknown = JSON.parse(kept);
     return Array.isArray(read) && read.every(isAppointment) ? read : undefined;
   } catch {

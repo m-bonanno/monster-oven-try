@@ -13,6 +13,11 @@ interface Words {
   readonly day: string;
   readonly time: string;
   readonly add: string;
+  readonly remove: string;
+  readonly removeWhich: (which: string) => string;
+  readonly askRemove: string;
+  readonly cancel: string;
+  readonly notDeleted: string;
   readonly missing: Readonly<Record<keyof Appointment, string>>;
   readonly many: (many: number) => string;
   readonly choice: string;
@@ -34,6 +39,11 @@ export const words: Readonly<Record<Language, Words>> = {
     day: 'Giorno',
     time: 'Ora',
     add: 'Aggiungi',
+    remove: 'Elimina',
+    removeWhich: (which) => `Elimina ${which}`,
+    askRemove: 'Eliminare l’appuntamento?',
+    cancel: 'Annulla',
+    notDeleted: 'L’appuntamento non è stato eliminato: il browser non lo permette.',
     missing: { title: 'Manca cosa', day: 'Manca il giorno', time: 'Manca l’ora' },
     many: (many) => (many === 1 ? '1 appuntamento' : `${String(many)} appuntamenti`),
     choice: 'Lingua',
@@ -48,6 +58,11 @@ export const words: Readonly<Record<Language, Words>> = {
     day: 'Day',
     time: 'Time',
     add: 'Add',
+    remove: 'Delete',
+    removeWhich: (which) => `Delete ${which}`,
+    askRemove: 'Delete the appointment?',
+    cancel: 'Cancel',
+    notDeleted: 'The appointment was not deleted: the browser does not allow it.',
     missing: { title: '“What” is missing', day: 'The day is missing', time: 'The time is missing' },
     many: (many) => (many === 1 ? '1 appointment' : `${String(many)} appointments`),
     choice: 'Language',
