@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { inOrder } from './appointments.ts';
+import { inOrder, without } from './appointments.ts';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -17,6 +17,14 @@ it('leaves the list that it is given as it is', () => {
   const given = [lunch, train];
   inOrder(given);
   expect(given).toEqual([lunch, train]);
+});
+
+it.each([
+  { ...dentist, title: 'Call' },
+  { ...dentist, day: '2027-02-02' },
+  { ...dentist, time: '10:00' },
+])('takes away only the one that is the same, not %j', (other) => {
+  expect(without([other, dentist], dentist)).toEqual([other]);
 });
 
 it.each(['Pacific/Pago_Pago', 'Europe/Rome', 'Pacific/Kiritimati'])(

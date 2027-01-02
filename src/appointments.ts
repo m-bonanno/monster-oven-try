@@ -26,6 +26,17 @@ export function inOrder(appointments: readonly Appointment[]): readonly Appointm
   );
 }
 
+/** All but the first of those that are the same as the one that is gone. */
+export function without(
+  appointments: readonly Appointment[],
+  gone: Appointment,
+): readonly Appointment[] {
+  const at = appointments.findIndex(
+    (one) => one.title === gone.title && one.day === gone.day && one.time === gone.time,
+  );
+  return appointments.filter((_, index) => index !== at);
+}
+
 /** Whether another of the appointments has the same day and time. */
 export function sharesTime(appointment: Appointment, all: readonly Appointment[]): boolean {
   return all.some(

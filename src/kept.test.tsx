@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -141,4 +141,89 @@ it('says what the browser did not save, and has it until it can be saved', async
   expect(screen.queryByText(unsaved)).toBeNull();
   open();
   expect(listed()).toEqual([dentist, lunch, call, 'Trainmercoledì 3 febbraio 2027, 18:15']);
+});
+
+/** Presses the button that deletes that one, and says yes. */
+async function remove(what: string) {
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: new RegExp(`^Elimina ${what},`) }));
+  await user.click(await screen.findByRole('button', { name: 'Elimina' }));
+}
+
+it('does not bring back what another tab has deleted, even when that was all', async () => {
+  open();
+  await add('Lunch', '2027-02-01', '13:00');
+  const [key = ''] = Object.keys(localStorage);
+  localStorage.setItem(key, '[]');
+  await add('Call', '2027-02-02', '10:00');
+  expect(listed()).toEqual([call]);
+});
+
+it('keeps in the list what the browser does not delete, and says so', async () => {
+  const notDeleted = 'L’appuntamento non è stato eliminato: il browser non lo permette.';
+  open();
+  await add('Lunch', '2027-02-01', '13:00');
+  const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  await remove('Lunch');
+  expect(await screen.findByText(notDeleted)).toBeTruthy();
+  expect(listed()).toEqual([lunch]);
+
+  full.mockRestore();
+  await remove('Lunch');
+  expect(listed()).toEqual([]);
+  expect(screen.queryByText(notDeleted)).toBeNull();
+});
+
+it('deletes what the browser never saved, even while it saves nothing', async () => {
+  open();
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  await add('Lunch', '2027-02-01', '13:00');
+  await remove('Lunch');
+  expect(listed()).toEqual([]);
+  expect(screen.queryByText(unsaved)).toBeNull();
+});
+
+it('deletes nothing over what can no longer be read', async () => {
+  open();
+  await add('Lunch', '2027-02-01', '13:00');
+  const [key = ''] = Object.keys(localStorage);
+  localStorage.setItem(key, 'not JSON');
+  await remove('Lunch');
+  expect(await screen.findByText(unreadable.it)).toBeTruthy();
+  expect(localStorage.getItem(key)).toBe('not JSON');
+});
+
+it('deletes a saved one when there is no room for those not saved, and still has them', async () => {
+  open();
+  await add('Lunch', '2027-02-01', '13:00');
+  const setItem = Reflect.get(Storage.prototype, 'setItem');
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    if (value.includes('Call')) throw new DOMException('Full', 'QuotaExceededError');
+    setItem.call(this, key, value);
+  });
+  await add('Call', '2027-02-02', '10:00');
+  await remove('Lunch');
+  await waitFor(() => {
+    expect(listed()).toEqual([call]);
+  });
+  expect(screen.getByText(unsaved)).toBeTruthy();
+  open();
+  expect(listed()).toEqual([]);
+});
+
+it('no longer says that it did not delete once another is added', async () => {
+  open();
+  await add('Lunch', '2027-02-01', '13:00');
+  const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  await remove('Lunch');
+  expect(await screen.findByText(/non è stato eliminato/)).toBeTruthy();
+  full.mockRestore();
+  await add('Call', '2027-02-02', '10:00');
+  expect(screen.queryByText(/non è stato eliminato/)).toBeNull();
 });
