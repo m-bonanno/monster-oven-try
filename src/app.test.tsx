@@ -1,8 +1,15 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from './app.tsx';
 
-afterEach(cleanup);
+beforeEach(() => {
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['it-IT']);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 it('says that there are no appointments yet', () => {
   render(<App appointments={[]} />);

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { dayInWords, inOrder } from './appointments.ts';
+import { inOrder } from './appointments.ts';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -21,8 +21,11 @@ it('leaves the list that it is given as it is', () => {
 
 it.each(['Pacific/Pago_Pago', 'Europe/Rome', 'Pacific/Kiritimati'])(
   'says the same day in words in %s',
-  (zone) => {
+  async (zone) => {
     vi.stubEnv('TZ', zone);
-    expect(dayInWords('2027-02-01')).toBe('lunedì 1 febbraio 2027');
+    // Loaded again, so that what it makes on loading is made in this zone.
+    vi.resetModules();
+    const { dayInWords } = await import('./appointments.ts');
+    expect(dayInWords('2027-02-01', 'it')).toBe('lunedì 1 febbraio 2027');
   },
 );
