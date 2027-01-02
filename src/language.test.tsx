@@ -109,6 +109,12 @@ it.each([
   expect(screen.queryByText(italian)).toBeNull();
 });
 
+it('says in English that two appointments are at the same time', () => {
+  browserPrefers('en-US');
+  render(<App appointments={[dentist, { ...lunch, time: dentist.time }]} />);
+  expect(screen.getAllByText('At the same time as another appointment')).toHaveLength(2);
+});
+
 it.each(['Pacific/Pago_Pago', 'Europe/Rome', 'Pacific/Kiritimati'])(
   'says the day in English in %s, and leaves what was written as it is',
   async (zone) => {

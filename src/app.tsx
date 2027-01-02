@@ -1,6 +1,6 @@
 import { Stack, Text, Title, ToggleGroup, ToggleTextButton } from '@viraui/react';
 import { useEffect, useState } from 'react';
-import { dayInWords, inOrder, type Appointment } from './appointments.ts';
+import { dayInWords, inOrder, sharesTime, type Appointment } from './appointments.ts';
 import { keepLanguage, openingLanguage } from './language.ts';
 import { names, words, type Language } from './words.ts';
 
@@ -48,14 +48,18 @@ export function App({ appointments }: { readonly appointments: readonly Appointm
             {said.many(appointments.length)}
           </Text>
           <Stack rowGap="m" render={<ul />}>
-            {inOrder(appointments).map(({ title, day, time }) => (
-              <Stack key={`${day} ${time} ${title}`} rowGap="xs" render={<li />}>
-                <Text weight="bold">{title}</Text>
-                <Text size="s" tone="muted">
-                  {dayInWords(day, language)}, {time}
-                </Text>
-              </Stack>
-            ))}
+            {inOrder(appointments).map((appointment) => {
+              const { title, day, time } = appointment;
+              return (
+                <Stack key={`${day} ${time} ${title}`} rowGap="xs" render={<li />}>
+                  <Text weight="bold">{title}</Text>
+                  <Text size="s" tone="muted">
+                    {dayInWords(day, language)}, {time}
+                  </Text>
+                  {sharesTime(appointment, appointments) && <Text size="s">{said.sameTime}</Text>}
+                </Stack>
+              );
+            })}
           </Stack>
         </>
       )}

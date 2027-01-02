@@ -42,3 +42,20 @@ it.each([
   render(<App appointments={appointments} />);
   expect(screen.getByText(said)).toBeTruthy();
 });
+
+it('says of two appointments at the same day and time that they are, and of no other', () => {
+  render(
+    <App
+      appointments={[
+        { title: 'Dentist', day: '2027-02-01', time: '09:30' },
+        { title: 'Call', day: '2027-02-01', time: '09:30' },
+        { title: 'Lunch', day: '2027-02-01', time: '13:00' },
+        { title: 'Train', day: '2027-02-02', time: '09:30' },
+      ]}
+    />,
+  );
+  const saying = screen
+    .getAllByRole('listitem')
+    .map((item) => item.textContent.includes('Alla stessa ora di un altro appuntamento'));
+  expect(saying).toEqual([true, true, false, false]);
+});
