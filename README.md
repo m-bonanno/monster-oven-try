@@ -12,6 +12,7 @@ The appointments stay in the browser of whoever writes them. Nothing of them is 
 
 - `src/appointments.ts`: what an appointment is, and the rules. Without React.
 - `src/app.tsx`: the page, made with [ViraUI](https://viraui.dev) as it proposes.
+- `src/kept.ts`: how the appointments are kept in the browser.
 - `src/words.ts`: the page's own words, in Italian and in English. The code and the docs are in English.
 - `src/language.ts`: which of the two the page opens in, and how the choice is kept in the browser.
 

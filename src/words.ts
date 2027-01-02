@@ -7,6 +7,8 @@ interface Words {
   readonly title: string;
   readonly none: string;
   readonly sameTime: string;
+  readonly unreadable: string;
+  readonly unsaved: string;
   readonly what: string;
   readonly day: string;
   readonly time: string;
@@ -25,6 +27,9 @@ export const words: Readonly<Record<Language, Words>> = {
     title: 'Agenda',
     none: 'Non hai ancora appuntamenti.',
     sameTime: 'Alla stessa ora di un altro appuntamento',
+    unreadable:
+      'Gli appuntamenti salvati non si possono leggere: per ora non se ne possono aggiungere.',
+    unsaved: 'Gli ultimi appuntamenti non sono stati salvati: si perdono se chiudi la pagina.',
     what: 'Cosa',
     day: 'Giorno',
     time: 'Ora',
@@ -37,6 +42,8 @@ export const words: Readonly<Record<Language, Words>> = {
     title: 'Diary',
     none: 'You have no appointments yet.',
     sameTime: 'At the same time as another appointment',
+    unreadable: 'The saved appointments cannot be read, so none can be added for now.',
+    unsaved: 'The latest appointments were not saved: they are lost if you close the page.',
     what: 'What',
     day: 'Day',
     time: 'Time',
