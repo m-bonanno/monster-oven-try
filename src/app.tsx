@@ -1,5 +1,5 @@
 import { Stack, Text, Title } from '@viraui/react';
-import { inOrder, type Appointment } from './appointments.ts';
+import { dayInWords, inOrder, type Appointment } from './appointments.ts';
 import { words } from './words.ts';
 
 export function App({ appointments }: { readonly appointments: readonly Appointment[] }) {
@@ -22,7 +22,7 @@ export function App({ appointments }: { readonly appointments: readonly Appointm
               <Stack key={`${day} ${time} ${title}`} rowGap="xs" render={<li />}>
                 <Text weight="bold">{title}</Text>
                 <Text size="s" tone="muted">
-                  {day}, {time}
+                  {dayInWords(day)}, {time}
                 </Text>
               </Stack>
             ))}
