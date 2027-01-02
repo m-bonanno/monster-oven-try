@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from './app.tsx';
 
 beforeEach(() => {
+  // What one test adds is not there for the next.
+  localStorage.clear();
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['it-IT']);
 });
 

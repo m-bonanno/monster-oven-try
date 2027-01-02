@@ -16,6 +16,7 @@ import {
   sharesTime,
   type Appointment,
 } from './appointments.ts';
+import { keepAppointments, keptAppointments } from './kept.ts';
 import { keepLanguage, openingLanguage } from './language.ts';
 import { names, words, type Language } from './words.ts';
 
@@ -30,7 +31,13 @@ const fields = [
 ] as const;
 
 export function App(props: { readonly appointments: readonly Appointment[] }) {
-  const [appointments, setAppointments] = useState(props.appointments);
+  // Undefined when what is kept cannot be read: then nothing is added, so nothing is written over.
+  const [appointments, setAppointments] = useState(() => {
+    const kept = keptAppointments();
+    return kept?.length === 0 ? props.appointments : kept;
+  });
+  // Those that the browser did not take: they are only in this page.
+  const [unsaved, setUnsaved] = useState<readonly Appointment[]>([]);
   const [written, setWritten] = useState(empty);
   const [tried, setTried] = useState(false);
   const missing = tried ? missingIn(written) : [];
@@ -56,7 +63,16 @@ export function App(props: { readonly appointments: readonly Appointment[] }) {
       event.currentTarget.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
       return;
     }
-    setAppointments([...appointments, { ...written, title: written.title.trim() }]);
+    // Read again: another tab may have added some since this one was opened.
+    const kept = keptAppointments();
+    if (!appointments || !kept) {
+      setAppointments(undefined);
+      return;
+    }
+    const added = { ...written, title: written.title.trim() };
+    const all = [...(kept.length ? [...kept, ...unsaved] : appointments), added];
+    setUnsaved(keepAppointments(all) ? [] : [...unsaved, added]);
+    setAppointments(all);
     setWritten(empty);
   }
 
@@ -78,28 +94,35 @@ export function App(props: { readonly appointments: readonly Appointment[] }) {
       <Title size="2" render={<h1 />}>
         {said.title}
       </Title>
-      <Stack rowGap="m" render={<form noValidate onSubmit={add} />}>
-        {fields.map(({ part, label, type }) => (
-          <Textfield
-            key={part}
-            name={part}
-            type={type}
-            max={type === 'date' ? lastDay : undefined}
-            label={said[label]}
-            value={written[part]}
-            onValueChange={(value) => {
-              setWritten((before) => ({ ...before, [part]: value }));
-            }}
-            invalid={missing.includes(part)}
-            // ViraUI shows the error of a field only when it is dirty too.
-            dirty={missing.includes(part)}
-            error={said.missing[part]}
-            fullWidth
-          />
-        ))}
-        <Button type="submit">{said.add}</Button>
-      </Stack>
-      {appointments.length === 0 ? (
+      {appointments && (
+        <Stack rowGap="m" render={<form noValidate onSubmit={add} />}>
+          {fields.map(({ part, label, type }) => (
+            <Textfield
+              key={part}
+              name={part}
+              type={type}
+              max={type === 'date' ? lastDay : undefined}
+              label={said[label]}
+              value={written[part]}
+              onValueChange={(value) => {
+                setWritten((before) => ({ ...before, [part]: value }));
+              }}
+              invalid={missing.includes(part)}
+              // ViraUI shows the error of a field only when it is dirty too.
+              dirty={missing.includes(part)}
+              error={said.missing[part]}
+              fullWidth
+            />
+          ))}
+          <Button type="submit">{said.add}</Button>
+        </Stack>
+      )}
+      {appointments && unsaved.length > 0 && (
+        <Text render={<p role="alert" />}>{said.unsaved}</Text>
+      )}
+      {!appointments ? (
+        <Text render={<p role="alert" />}>{said.unreadable}</Text>
+      ) : appointments.length === 0 ? (
         <Text tone="muted" render={<p />}>
           {said.none}
         </Text>
