@@ -8,6 +8,17 @@ export interface Appointment {
   readonly time: string;
 }
 
+/** The last day that can be written: a longer year can be neither read nor put in order. */
+export const lastDay = '9999-12-31';
+
+/** What the appointment is still without; only spaces are nothing, and so is a longer year. */
+export function missingIn(appointment: Appointment): readonly (keyof Appointment)[] {
+  return (['title', 'day', 'time'] as const).filter(
+    (part) =>
+      !appointment[part].trim() || (part === 'day' && appointment.day.length > lastDay.length),
+  );
+}
+
 /** The earliest first. */
 export function inOrder(appointments: readonly Appointment[]): readonly Appointment[] {
   return appointments.toSorted((a, b) =>
