@@ -13,6 +13,14 @@ export function inOrder(appointments: readonly Appointment[]): readonly Appointm
   );
 }
 
+/** Whether another of the appointments has the same day and time. */
+export function sharesTime(appointment: Appointment, all: readonly Appointment[]): boolean {
+  return all.some(
+    (other) =>
+      other !== appointment && other.day === appointment.day && other.time === appointment.time,
+  );
+}
+
 // The day is read and written in the same zone, so that no computer moves it.
 const inWords = new Intl.DateTimeFormat('it-IT', { dateStyle: 'full', timeZone: 'UTC' });
 

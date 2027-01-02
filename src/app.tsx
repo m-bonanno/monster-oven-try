@@ -1,5 +1,5 @@
 import { Stack, Text, Title } from '@viraui/react';
-import { dayInWords, inOrder, type Appointment } from './appointments.ts';
+import { dayInWords, inOrder, sharesTime, type Appointment } from './appointments.ts';
 import { words } from './words.ts';
 
 export function App({ appointments }: { readonly appointments: readonly Appointment[] }) {
@@ -18,14 +18,18 @@ export function App({ appointments }: { readonly appointments: readonly Appointm
             {words.many(appointments.length)}
           </Text>
           <Stack rowGap="m" render={<ul />}>
-            {inOrder(appointments).map(({ title, day, time }) => (
-              <Stack key={`${day} ${time} ${title}`} rowGap="xs" render={<li />}>
-                <Text weight="bold">{title}</Text>
-                <Text size="s" tone="muted">
-                  {dayInWords(day)}, {time}
-                </Text>
-              </Stack>
-            ))}
+            {inOrder(appointments).map((appointment) => {
+              const { title, day, time } = appointment;
+              return (
+                <Stack key={`${day} ${time} ${title}`} rowGap="xs" render={<li />}>
+                  <Text weight="bold">{title}</Text>
+                  <Text size="s" tone="muted">
+                    {dayInWords(day)}, {time}
+                  </Text>
+                  {sharesTime(appointment, appointments) && <Text size="s">{words.sameTime}</Text>}
+                </Stack>
+              );
+            })}
           </Stack>
         </>
       )}
